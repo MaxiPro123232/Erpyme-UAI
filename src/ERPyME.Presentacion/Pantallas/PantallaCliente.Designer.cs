@@ -47,6 +47,8 @@ namespace ERPyME.Presentacion.Pantallas
             this.lblCuitError = new System.Windows.Forms.Label();
             this.lblCondicion = new System.Windows.Forms.Label();
             this.cboCondicion = new System.Windows.Forms.ComboBox();
+            this.lblDescuento = new System.Windows.Forms.Label();
+            this.nudDescuento = new System.Windows.Forms.NumericUpDown();
             this.lblTituloDatos = new System.Windows.Forms.Label();
             this.sepCuenta = new System.Windows.Forms.Panel();
             this.cuenta = new ERPyME.Presentacion.Controles.Tarjeta();
@@ -64,6 +66,7 @@ namespace ERPyME.Presentacion.Pantallas
             this.datos.SuspendLayout();
             this.tabla.SuspendLayout();
             this.cuenta.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudDescuento)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.grilla)).BeginInit();
             this.SuspendLayout();
             //
@@ -113,6 +116,8 @@ namespace ERPyME.Presentacion.Pantallas
             this.tabla.Controls.Add(this.txtDireccion, 1, 3);
             this.tabla.Controls.Add(this.lblCondicion, 0, 4);
             this.tabla.Controls.Add(this.cboCondicion, 1, 4);
+            this.tabla.Controls.Add(this.lblDescuento, 2, 4);
+            this.tabla.Controls.Add(this.nudDescuento, 3, 4);
             this.tabla.Controls.Add(this.chkActivo, 1, 5);
             this.tabla.Controls.Add(this.lblCuitError, 3, 5);
             this.tabla.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -237,7 +242,7 @@ namespace ERPyME.Presentacion.Pantallas
             this.chkActivo.Dock = System.Windows.Forms.DockStyle.Fill;
             this.chkActivo.ForeColor = System.Drawing.Color.FromArgb(31, 41, 55);
             this.chkActivo.Name = "chkActivo";
-            this.chkActivo.TabIndex = 6;
+            this.chkActivo.TabIndex = 7;
             this.chkActivo.Text = "Cliente activo";
             this.chkActivo.UseVisualStyleBackColor = false;
             //
@@ -259,6 +264,36 @@ namespace ERPyME.Presentacion.Pantallas
             this.cboCondicion.Name = "cboCondicion";
             this.cboCondicion.Size = new System.Drawing.Size(220, 25);
             this.cboCondicion.TabIndex = 5;
+            //
+            // lblDescuento
+            //
+            this.lblDescuento.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblDescuento.ForeColor = System.Drawing.Color.FromArgb(107, 114, 128);
+            this.lblDescuento.Name = "lblDescuento";
+            this.lblDescuento.TabIndex = 18;
+            this.lblDescuento.Text = "Descuento %";
+            this.lblDescuento.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
+            // nudDescuento
+            //
+            this.nudDescuento.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)));
+            this.nudDescuento.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.nudDescuento.DecimalPlaces = 2;
+            this.nudDescuento.Increment = new decimal(new int[] {
+            1,
+            0,
+            0,
+            0});
+            this.nudDescuento.Margin = new System.Windows.Forms.Padding(0, 8, 0, 0);
+            this.nudDescuento.Maximum = new decimal(new int[] {
+            9999,
+            0,
+            0,
+            131072});
+            this.nudDescuento.Name = "nudDescuento";
+            this.nudDescuento.Size = new System.Drawing.Size(100, 25);
+            this.nudDescuento.TabIndex = 6;
+            this.nudDescuento.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             //
             // lblCuitError
             //
@@ -413,6 +448,7 @@ namespace ERPyME.Presentacion.Pantallas
             this.tabla.PerformLayout();
             this.cuenta.ResumeLayout(false);
             this.cuenta.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudDescuento)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.grilla)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -437,6 +473,8 @@ namespace ERPyME.Presentacion.Pantallas
         private ERPyME.Presentacion.Controles.CampoTexto txtDireccion;
         private System.Windows.Forms.CheckBox chkActivo;
         private System.Windows.Forms.Label lblCuitError;
+        private System.Windows.Forms.Label lblDescuento;
+        private System.Windows.Forms.NumericUpDown nudDescuento;
         private System.Windows.Forms.Label lblCondicion;
         private System.Windows.Forms.ComboBox cboCondicion;
         private System.Windows.Forms.Label lblTituloDatos;

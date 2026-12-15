@@ -181,7 +181,8 @@ namespace ERPyME.Persistencia
         {
             mb.Entity<Cliente>(e =>
             {
-                e.ToTable("clientes");
+                e.ToTable("clientes", t => t.HasCheckConstraint("CK_clientes_descuento",
+                    "porcentaje_descuento >= 0 AND porcentaje_descuento < 100"));   // RN22
                 e.HasKey(x => x.IdCliente);
                 e.Property(x => x.Codigo).HasMaxLength(20).IsRequired();
                 e.Property(x => x.Nombre).HasMaxLength(150).IsRequired();
@@ -190,6 +191,7 @@ namespace ERPyME.Persistencia
                 e.Property(x => x.Email).HasMaxLength(150);
                 e.Property(x => x.Direccion).HasMaxLength(200);
                 e.Property(x => x.CondicionIva).HasMaxLength(30).IsRequired().HasDefaultValue("Consumidor Final");
+                e.Property(x => x.PorcentajeDescuento).HasPrecision(5, 2).HasDefaultValue(0m);   // RN22
                 Activo(e.Property(x => x.Estado));
                 e.HasIndex(x => x.Codigo).IsUnique();
                 e.HasIndex(x => x.Cuit).IsUnique();
@@ -228,6 +230,8 @@ namespace ERPyME.Persistencia
                 e.Property(x => x.FormaPago).HasMaxLength(50).IsRequired();
                 e.Property(x => x.ImportePagado).HasDefaultValue(0m);
                 e.Property(x => x.TipoFactura).HasMaxLength(1);
+                e.Property(x => x.PorcentajeDescuento).HasPrecision(5, 2).HasDefaultValue(0m);   // RN22
+                e.Property(x => x.ImporteDescuento).HasDefaultValue(0m);
                 e.HasIndex(x => x.Numero).IsUnique();
                 e.HasOne<Cliente>().WithMany().HasForeignKey(x => x.IdCliente);
                 e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.IdUsuario);

@@ -65,9 +65,10 @@ namespace ERPyME.Presentacion.Pantallas
         private void BuscarCliente()
         {
             Cliente c = DialogoBuscar.Elegir(this, "Buscar cliente",
-                new[] { "Código", "Nombre o razón social", "CUIT", "Condición IVA" },
+                new[] { "Código", "Nombre o razón social", "CUIT", "Condición IVA", "Descuento" },
                 cboCliente.Items.Cast<Cliente>(),
-                x => new[] { x.Codigo, x.Nombre, x.Cuit, x.CondicionIva },
+                x => new[] { x.Codigo, x.Nombre, x.Cuit, x.CondicionIva,
+                             x.PorcentajeDescuento > 0 ? x.PorcentajeDescuento.ToString("0.##", Tema.Cultura) + " %" : "" },
                 x => x.Codigo + " " + x.Nombre + " " + x.Cuit);
             if (c != null) cboCliente.SelectedItem = c;
         }
@@ -110,6 +111,8 @@ namespace ERPyME.Presentacion.Pantallas
         {
             List<DetalleVenta> detalles = new List<DetalleVenta>();
             sinStock = false;
+            Cliente cliente = cboCliente.SelectedItem as Cliente;
+            decimal descuento = cliente == null ? 0 : cliente.PorcentajeDescuento;                 // RN22
             foreach (DataGridViewRow r in grilla.Rows)
             {
                 Producto p = (Producto)r.Tag;
@@ -117,7 +120,7 @@ namespace ERPyME.Presentacion.Pantallas
                 decimal precio;
                 int.TryParse(Convert.ToString(r.Cells[colCantidad.Index].Value), out cantidad);
                 Tema.LeerDecimal(Convert.ToString(r.Cells[colPrecio.Index].Value), out precio);
-                DetalleVenta d = new DetalleVenta { Producto = p, Cantidad = cantidad, PrecioUnitario = precio, AlicuotaIva = p.AlicuotaIva };
+                DetalleVenta d = new DetalleVenta { Producto = p, Cantidad = cantidad, PrecioUnitario = precio, AlicuotaIva = p.AlicuotaIva, PorcentajeDescuento = descuento };
                 r.Cells[colSubtotal.Index].Value = Tema.Moneda(d.CalcularSubtotal());
                 bool excede = cantidad > p.StockActual;
                 r.Cells[colCantidad.Index].Style.ForeColor = excede || cantidad <= 0 ? Tema.Rojo : Tema.Texto;
@@ -133,11 +136,15 @@ namespace ERPyME.Presentacion.Pantallas
             bool sinStock;
             Cliente cliente = cboCliente.SelectedItem as Cliente;
             Venta borrador = new Venta { Cliente = cliente, Detalles = LeerDetalles(out sinStock) };
+            borrador.AplicarDescuentoDelCliente();                                                // RN22
             borrador.CalcularImpuestos(condicionEmpresa);
             decimal total = borrador.Total;
             lblTotal.Text = "Total: " + Tema.Moneda(total);
             lblComprobante.Text = "Factura " + borrador.TipoFactura + " · "
-                + (cliente == null ? "elegí el cliente" : "cliente " + cliente.CondicionIva) + " · empresa " + condicionEmpresa;
+                + (cliente == null ? "elegí el cliente" : "cliente " + cliente.CondicionIva) + " · empresa " + condicionEmpresa
+                + (borrador.PorcentajeDescuento > 0
+                    ? " · descuento " + borrador.PorcentajeDescuento.ToString("0.##", Tema.Cultura) + " % (-" + Tema.Moneda(borrador.ImporteDescuento) + ")"
+                    : "");
             lblImpuestos.Text = borrador.Detalles.Count == 0 ? "" : Tema.DescribirImpuestos(borrador, "\n");
             decimal entrega;
             Tema.LeerDecimal(txtEntrega.Text, out entrega);
@@ -162,6 +169,7 @@ namespace ERPyME.Presentacion.Pantallas
                     Detalles = LeerDetalles(out sinStock)
                 };
                 if (sinStock) throw new ReglaNegocioException("Hay productos sin stock suficiente (RN01).");
+                v.AplicarDescuentoDelCliente();                                                   // RN22
                 decimal entrega;
                 Tema.LeerDecimal(txtEntrega.Text, out entrega);
                 if (!Mensajes.Confirmar(this, "¿Confirmás la venta a " + (v.Cliente == null ? "" : v.Cliente.Nombre) + " por "

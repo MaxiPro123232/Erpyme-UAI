@@ -145,6 +145,13 @@ namespace ERPyME.Persistencia.Migraciones
                         .HasColumnType("varchar(150)")
                         .HasColumnName("nombre");
 
+                    b.Property<decimal>("PorcentajeDescuento")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("porcentaje_descuento");
+
                     b.Property<string>("Telefono")
                         .HasMaxLength(30)
                         .IsUnicode(false)
@@ -159,7 +166,10 @@ namespace ERPyME.Persistencia.Migraciones
                     b.HasIndex("Cuit")
                         .IsUnique();
 
-                    b.ToTable("clientes", (string)null);
+                    b.ToTable("clientes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_clientes_descuento", "porcentaje_descuento >= 0 AND porcentaje_descuento < 100");
+                        });
                 });
 
             modelBuilder.Entity("ERPyME.Persistencia.Modelo.CuentaCorriente", b =>
@@ -1276,6 +1286,13 @@ namespace ERPyME.Persistencia.Migraciones
                         .HasColumnType("int")
                         .HasColumnName("id_usuario");
 
+                    b.Property<decimal>("ImporteDescuento")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("importe_descuento");
+
                     b.Property<decimal?>("ImporteIva")
                         .HasPrecision(12, 2)
                         .HasColumnType("decimal(12,2)")
@@ -1299,6 +1316,13 @@ namespace ERPyME.Persistencia.Migraciones
                         .IsUnicode(false)
                         .HasColumnType("varchar(30)")
                         .HasColumnName("numero");
+
+                    b.Property<decimal>("PorcentajeDescuento")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("porcentaje_descuento");
 
                     b.Property<string>("TipoFactura")
                         .HasMaxLength(1)

@@ -37,6 +37,12 @@ namespace ERPyME.Aplicacion
             get { return false; }
         }
 
+        /// <summary>El reporte se pide para un cliente en particular (ver <see cref="ReporteDeCliente"/>).</summary>
+        public virtual bool UsaCliente
+        {
+            get { return false; }
+        }
+
         /// <summary>Obtiene los datos del reporte con los filtros elegidos.</summary>
         public abstract DataTable Generar(DateTime desde, DateTime hasta, bool soloActivos);
 

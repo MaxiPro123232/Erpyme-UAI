@@ -9,6 +9,8 @@ namespace ERPyME.Aplicacion
         ReposicionSugerida,
         OrdenesDeCompra,
         VentasPorCliente,
+        VentasDeUnCliente,
+        ProductosDeUnCliente,
         ProductosMasVendidos,
         StockValorizado,
         SaldosCuentasCorrientes,

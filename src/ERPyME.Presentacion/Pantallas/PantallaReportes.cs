@@ -49,6 +49,7 @@ namespace ERPyME.Presentacion.Pantallas
 
             cboReporte.SelectedIndexChanged += (s, e) => Generar();
             cboActivos.SelectedIndexChanged += (s, e) => Generar();
+            cboCliente.SelectedIndexChanged += (s, e) => Generar();
             btnGenerar.Click += (s, e) => Generar();
             btnExportar.Click += (s, e) => Ejecutar(ExportarExcel);
             tip.SetToolTip(btnExportar, "Exportar a Excel (.xlsx). En la vista de barras o torta, el libro incluye el gráfico.");
@@ -82,10 +83,28 @@ namespace ERPyME.Presentacion.Pantallas
             if (r == null) return;
             dtpDesde.Enabled = dtpHasta.Enabled = r.UsaPeriodo;
             cboActivos.Enabled = r.UsaActivos;
+            // Los reportes de un cliente muestran el selector de cliente en el lugar del filtro de activos
+            cboActivos.Visible = !r.UsaCliente;
+            cboCliente.Visible = r.UsaCliente;
+            if (r.UsaCliente)
+            {
+                CargarClientes();
+                if (cboCliente.Items.Count == 0)
+                {
+                    lblDescripcion.Text = "No hay clientes cargados.";
+                    return;
+                }
+                if (cboCliente.SelectedItem == null)
+                {
+                    cboCliente.SelectedIndex = 0;   // dispara SelectedIndexChanged, que vuelve a generar
+                    return;
+                }
+            }
             Ejecutar(() =>
             {
                 bool soloActivos = cboActivos.SelectedIndex == 0;
-                DataTable tabla = controlador.Generar(r, dtpDesde.Value, dtpHasta.Value, soloActivos);
+                DataTable tabla = controlador.Generar(r, dtpDesde.Value, dtpHasta.Value, soloActivos,
+                    r.UsaCliente ? cboCliente.SelectedItem as Cliente : null);
                 generado = r;
                 tablaGenerada = tabla;
                 filtrosGenerados = ControladorReporte.DescribirFiltros(r, dtpDesde.Value, dtpHasta.Value, soloActivos);
@@ -93,6 +112,16 @@ namespace ERPyME.Presentacion.Pantallas
                 Mostrar(tabla);
                 LlenarOpcionesGrafico(tabla);
                 ActualizarGrafico();
+            });
+        }
+
+        /// <summary>Carga los clientes la primera vez que se elige un reporte de un cliente.</summary>
+        private void CargarClientes()
+        {
+            if (cboCliente.Items.Count > 0) return;
+            Ejecutar(() =>
+            {
+                foreach (Cliente c in controlador.Clientes()) cboCliente.Items.Add(c);
             });
         }
 

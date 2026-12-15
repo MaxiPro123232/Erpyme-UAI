@@ -11,6 +11,7 @@ namespace ERPyME.Aplicacion
     {
         public ReporteRepository ReporteRepository = new ReporteRepository();
         public AuditoriaRepository AuditoriaRepository = new AuditoriaRepository();
+        public ClienteRepository ClienteRepository = new ClienteRepository();
 
         /// <summary>Reportes que puede ver el usuario de la sesión según sus permisos.</summary>
         public List<Reporte> Disponibles()
@@ -21,9 +22,17 @@ namespace ERPyME.Aplicacion
             return todos.FindAll(r => sesion.TienePermiso(r.Permiso));
         }
 
-        public DataTable Generar(Reporte reporte, DateTime desde, DateTime hasta, bool soloActivos)
+        /// <summary>Clientes para elegir en los reportes de un cliente (activos e inactivos: los inactivos también tienen historia).</summary>
+        public List<Cliente> Clientes()
+        {
+            return ClienteRepository.Listar(null, null);
+        }
+
+        public DataTable Generar(Reporte reporte, DateTime desde, DateTime hasta, bool soloActivos, Cliente cliente = null)
         {
             Sesion.ObtenerInstancia().Exigir(reporte.Permiso);
+            ReporteDeCliente deCliente = reporte as ReporteDeCliente;
+            if (deCliente != null) deCliente.Cliente = cliente;
             if (reporte.UsaPeriodo && desde.Date > hasta.Date)
                 throw new ReglaNegocioException("La fecha desde no puede ser posterior a la fecha hasta.");
             DataTable tabla = reporte.Generar(desde.Date, hasta.Date, soloActivos);
@@ -49,6 +58,9 @@ namespace ERPyME.Aplicacion
                 ? "Período " + desde.ToString("dd/MM/yyyy") + " al " + hasta.ToString("dd/MM/yyyy")
                 : "Situación al " + DateTime.Today.ToString("dd/MM/yyyy");
             if (reporte.UsaActivos) texto += " · " + (soloActivos ? "Solo activos" : "Activos e inactivos");
+            ReporteDeCliente deCliente = reporte as ReporteDeCliente;
+            if (deCliente != null && deCliente.Cliente != null)
+                texto = "Cliente " + deCliente.Cliente.Codigo + " - " + deCliente.Cliente.Nombre + " · " + texto;
             return texto;
         }
     }

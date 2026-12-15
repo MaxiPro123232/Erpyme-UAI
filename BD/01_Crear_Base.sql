@@ -101,7 +101,9 @@ CREATE TABLE clientes (
     email        VARCHAR(150) NULL,
     direccion    VARCHAR(200) NULL,
     condicion_iva VARCHAR(30) NOT NULL DEFAULT 'Consumidor Final',
-    estado       BIT NOT NULL DEFAULT 1
+    porcentaje_descuento DECIMAL(5,2) NOT NULL DEFAULT 0,   -- RN22: descuento en cada venta
+    estado       BIT NOT NULL DEFAULT 1,
+    CONSTRAINT CK_clientes_descuento CHECK (porcentaje_descuento >= 0 AND porcentaje_descuento < 100)
 );
 
 CREATE TABLE cuentas_corrientes (
@@ -134,6 +136,8 @@ CREATE TABLE ventas (
     tipo_factura   VARCHAR(1)    NULL,              -- A, B o C
     importe_neto   DECIMAL(12,2) NULL,
     importe_iva    DECIMAL(12,2) NULL,
+    porcentaje_descuento DECIMAL(5,2)  NOT NULL DEFAULT 0,   -- RN22: el del cliente al vender
+    importe_descuento    DECIMAL(12,2) NOT NULL DEFAULT 0,
     id_cliente     INT NOT NULL REFERENCES clientes(id_cliente),
     id_usuario     INT NOT NULL REFERENCES usuarios(id_usuario)
 );

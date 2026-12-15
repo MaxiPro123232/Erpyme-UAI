@@ -30,6 +30,8 @@ namespace ERPyME.Presentacion.Pantallas
             chkActivo.Checked = Cliente.Estado;
             cboCondicion.Items.AddRange(Fiscal.CondicionesIva);
             cboCondicion.SelectedItem = Fiscal.CondicionValida(Cliente.CondicionIva) ? Cliente.CondicionIva : Fiscal.ConsumidorFinal;
+            nudDescuento.Maximum = Cliente.DescuentoMaximo;                                    // RN22
+            nudDescuento.Value = Math.Max(0, Math.Min(nudDescuento.Maximum, Cliente.PorcentajeDescuento));
 
             if (idCliente != 0)
             {
@@ -89,6 +91,7 @@ namespace ERPyME.Presentacion.Pantallas
                 Cliente.Direccion = txtDireccion.Text.Trim();
                 Cliente.Estado = chkActivo.Checked;
                 Cliente.CondicionIva = Convert.ToString(cboCondicion.SelectedItem);
+                Cliente.PorcentajeDescuento = nudDescuento.Value;
                 controlador.Guardar(Cliente);
                 DialogResult = DialogResult.OK;
             }

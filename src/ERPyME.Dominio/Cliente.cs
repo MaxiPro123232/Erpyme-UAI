@@ -16,6 +16,12 @@ namespace ERPyME.Dominio
         /// <summary>Condición frente al IVA: define el tipo de factura que se le emite (ver <see cref="Fiscal"/>).</summary>
         public string CondicionIva { get; set; } = Fiscal.ConsumidorFinal;
 
+        /// <summary>Descuento que se le aplica en cada venta, en porcentaje (RN22). Se configura en la ficha del cliente.</summary>
+        public decimal PorcentajeDescuento { get; set; }
+
+        /// <summary>Tope del descuento por cliente (RN22): menos del 100 %, para que la venta nunca quede en cero.</summary>
+        public const decimal DescuentoMaximo = 99.99m;
+
         public CuentaCorrienteCliente CuentaCorriente { get; set; }
 
         public bool EstaActivo()
@@ -31,6 +37,8 @@ namespace ERPyME.Dominio
             if (!Proveedor.CuitValido(Cuit)) throw new ReglaNegocioException("El CUIT/CUIL no tiene un formato válido.");
             if (!string.IsNullOrWhiteSpace(Email) && !Regex.IsMatch(Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
                 throw new ReglaNegocioException("El email no tiene un formato válido.");
+            if (PorcentajeDescuento < 0 || PorcentajeDescuento > DescuentoMaximo)                       // RN22
+                throw new ReglaNegocioException("El descuento debe estar entre 0 y " + DescuentoMaximo.ToString("0.##") + " % (RN22).");
         }
 
         public override string ToString()

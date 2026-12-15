@@ -36,6 +36,7 @@ namespace ERPyME.Presentacion.Pantallas
             this.dtpDesde = new System.Windows.Forms.DateTimePicker();
             this.dtpHasta = new System.Windows.Forms.DateTimePicker();
             this.cboActivos = new System.Windows.Forms.ComboBox();
+            this.cboCliente = new System.Windows.Forms.ComboBox();
             this.derecha = new System.Windows.Forms.FlowLayoutPanel();
             this.btnGenerar = new ERPyME.Presentacion.Controles.BotonModerno();
             this.btnExportar = new ERPyME.Presentacion.Controles.BotonModerno();
@@ -82,6 +83,7 @@ namespace ERPyME.Presentacion.Pantallas
             this.izquierda.Controls.Add(this.dtpDesde);
             this.izquierda.Controls.Add(this.dtpHasta);
             this.izquierda.Controls.Add(this.cboActivos);
+            this.izquierda.Controls.Add(this.cboCliente);
             this.izquierda.Dock = System.Windows.Forms.DockStyle.Fill;
             this.izquierda.Location = new System.Drawing.Point(0, 0);
             this.izquierda.Name = "izquierda";
@@ -125,6 +127,18 @@ namespace ERPyME.Presentacion.Pantallas
             this.cboActivos.Name = "cboActivos";
             this.cboActivos.Size = new System.Drawing.Size(140, 25);
             this.cboActivos.TabIndex = 3;
+            //
+            // cboCliente
+            //
+            this.cboCliente.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cboCliente.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cboCliente.DropDownWidth = 320;
+            this.cboCliente.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.cboCliente.Margin = new System.Windows.Forms.Padding(8, 10, 0, 0);
+            this.cboCliente.Name = "cboCliente";
+            this.cboCliente.Size = new System.Drawing.Size(200, 25);
+            this.cboCliente.TabIndex = 4;
+            this.cboCliente.Visible = false;
             //
             // derecha
             //
@@ -364,6 +378,7 @@ namespace ERPyME.Presentacion.Pantallas
         private System.Windows.Forms.DateTimePicker dtpDesde;
         private System.Windows.Forms.DateTimePicker dtpHasta;
         private System.Windows.Forms.ComboBox cboActivos;
+        private System.Windows.Forms.ComboBox cboCliente;
         private System.Windows.Forms.FlowLayoutPanel derecha;
         private ERPyME.Presentacion.Controles.BotonModerno btnGenerar;
         private ERPyME.Presentacion.Controles.BotonModerno btnExportar;

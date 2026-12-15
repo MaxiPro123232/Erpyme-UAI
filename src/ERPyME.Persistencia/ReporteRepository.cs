@@ -42,11 +42,37 @@ namespace ERPyME.Persistencia
         {
             return Consultar(
                 "SELECT c.codigo AS [Código], c.nombre AS [Cliente], COUNT(v.id_venta) AS [Ventas], "
-                + "ISNULL(SUM(v.total), 0) AS [Total vendido], ISNULL(SUM(v.importe_pagado), 0) AS [Cobrado], "
+                + "ISNULL(SUM(v.importe_descuento), 0) AS [Descuentos], "
+                + "ISNULL(SUM(v.total), 0) AS [Total vendido],ISNULL(SUM(v.importe_pagado), 0) AS [Cobrado], "
                 + "ISNULL(SUM(v.total - v.importe_pagado), 0) AS [Pendiente], " + Activo("c") + " "
                 + "FROM clientes c JOIN ventas v ON v.id_cliente = c.id_cliente AND v.estado <> 'ANULADA' AND v.fecha BETWEEN @desde AND @hasta "
                 + "WHERE (@soloActivos = 0 OR c.estado = 1) "
                 + "GROUP BY c.codigo, c.nombre, c.estado ORDER BY [Total vendido] DESC", desde, hasta, soloActivos);
+        }
+
+        /// <summary>Cada venta de un cliente en el período (las anuladas también, con pendiente cero).</summary>
+        public DataTable VentasDeCliente(int idCliente, DateTime desde, DateTime hasta)
+        {
+            return ConsultarCliente(
+                "SELECT v.numero AS [Número], v.fecha AS [Fecha], ISNULL(v.tipo_factura, '') AS [Factura], "
+                + "v.forma_pago AS [Forma de pago], v.estado AS [Estado], "
+                + "CAST(v.total + v.importe_descuento AS DECIMAL(12,2)) AS [Sin descuento], v.importe_descuento AS [Descuento], "
+                + "v.total AS [Total], v.importe_pagado AS [Cobrado], "
+                + "CAST(CASE WHEN v.estado = 'ANULADA' THEN 0 ELSE v.total - v.importe_pagado END AS DECIMAL(12,2)) AS [Pendiente] "
+                + "FROM ventas v WHERE v.id_cliente = @cliente AND v.fecha BETWEEN @desde AND @hasta "
+                + "ORDER BY v.fecha DESC, v.numero DESC", idCliente, desde, hasta);
+        }
+
+        /// <summary>Productos que compró un cliente en el período, del mayor importe al menor (sin las ventas anuladas).</summary>
+        public DataTable ProductosDeCliente(int idCliente, DateTime desde, DateTime hasta)
+        {
+            return ConsultarCliente(
+                "SELECT p.codigo AS [Código], p.nombre AS [Producto], r.nombre AS [Rubro], SUM(d.cantidad) AS [Unidades], "
+                + "COUNT(DISTINCT v.id_venta) AS [Ventas], MAX(v.fecha) AS [Última compra], SUM(d.subtotal) AS [Importe] "
+                + "FROM detalle_venta d JOIN ventas v ON v.id_venta = d.id_venta AND v.estado <> 'ANULADA' "
+                + "AND v.id_cliente = @cliente AND v.fecha BETWEEN @desde AND @hasta "
+                + "JOIN productos p ON p.id_producto = d.id_producto JOIN rubros r ON r.id_rubro = p.id_rubro "
+                + "GROUP BY p.codigo, p.nombre, r.nombre ORDER BY [Importe] DESC, [Unidades] DESC", idCliente, desde, hasta);
         }
 
         public DataTable ProductosMasVendidos(DateTime desde, DateTime hasta, bool soloActivos)
@@ -131,6 +157,19 @@ namespace ERPyME.Persistencia
         private static string Activo(string alias, bool conNombre = true)
         {
             return "CASE WHEN " + alias + ".estado = 1 THEN 'Sí' ELSE 'No' END" + (conNombre ? " AS [Activo]" : "");
+        }
+
+        private static DataTable ConsultarCliente(string sql, int idCliente, DateTime desde, DateTime hasta)
+        {
+            DataTable tabla = new DataTable();
+            using (SqlCommand cmd = ConexionBD.ObtenerInstancia().CrearComando(sql))
+            {
+                cmd.Parametro("@cliente", idCliente);
+                cmd.Parametro("@desde", desde.Date);
+                cmd.Parametro("@hasta", hasta.Date);
+                using (SqlDataReader r = cmd.ExecuteReader()) tabla.Load(r);
+            }
+            return tabla;
         }
 
         private static DataTable Consultar(string sql, DateTime? desde, DateTime? hasta, bool soloActivos)

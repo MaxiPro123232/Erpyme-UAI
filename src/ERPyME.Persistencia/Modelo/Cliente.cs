@@ -12,5 +12,6 @@ namespace ERPyME.Persistencia.Modelo
         public string Direccion { get; set; }
         public bool Estado { get; set; } = true;
         public string CondicionIva { get; set; } = "Consumidor Final";
+        public decimal PorcentajeDescuento { get; set; }
     }
 }

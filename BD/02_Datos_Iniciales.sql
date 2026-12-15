@@ -254,6 +254,7 @@ INSERT INTO clientes (codigo, nombre, cuit, telefono, email, direccion) VALUES
 ('CLI003', 'Librería La Plaza',      '27-31222333-9', '341 448-3030', 'laplaza@libreria.com.ar',     'Córdoba 1120, Rosario');
 UPDATE clientes SET condicion_iva = 'Responsable Inscripto' WHERE codigo = 'CLI001';
 UPDATE clientes SET condicion_iva = 'Monotributo' WHERE codigo = 'CLI002';
+UPDATE clientes SET porcentaje_descuento = 5 WHERE codigo = 'CLI001';   -- RN22: cliente con descuento para probar
 INSERT INTO cuentas_corrientes (id_cliente) SELECT id_cliente FROM clientes;
 
 DECLARE @vendedor INT = (SELECT id_usuario FROM usuarios WHERE usuario = 'vendedor');

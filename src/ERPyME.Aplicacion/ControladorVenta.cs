@@ -54,6 +54,8 @@ namespace ERPyME.Aplicacion
             {
                 Cliente cliente = ClienteRepository.ObtenerPorId(venta.Cliente.IdCliente);
                 if (!cliente.EstaActivo()) throw new ReglaNegocioException("El cliente está inactivo.");
+                if (cliente.PorcentajeDescuento != venta.PorcentajeDescuento)                // RN22
+                    throw new ReglaNegocioException("El descuento de " + cliente.Nombre + " cambió mientras se cargaba la venta; volvé a cargarla.");
                 venta.Cliente = cliente;
                 foreach (DetalleVenta d in venta.Detalles)
                 {
@@ -71,7 +73,8 @@ namespace ERPyME.Aplicacion
                     ClienteRepository.ActualizarCuenta(cliente.CuentaCorriente);
                 }
                 AuditoriaRepository.Guardar(new Auditoria("Registrar venta",
-                    venta.Numero + " (factura " + venta.TipoFactura + ") a " + cliente.Nombre + " por " + venta.Total.ToString("N2"), venta.Usuario) { Venta = venta });
+                    venta.Numero + " (factura " + venta.TipoFactura + ") a " + cliente.Nombre + " por " + venta.Total.ToString("N2")
+                    + (venta.PorcentajeDescuento > 0 ? " con " + venta.PorcentajeDescuento.ToString("0.##") + " % de descuento" : ""), venta.Usuario) { Venta = venta });
                 return venta;
             });
         }

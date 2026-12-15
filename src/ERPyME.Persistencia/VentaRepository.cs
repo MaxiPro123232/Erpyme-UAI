@@ -8,6 +8,7 @@ namespace ERPyME.Persistencia
     public class VentaRepository
     {
         private const string Columnas = "v.id_venta, v.numero, v.fecha, v.total, v.estado, v.forma_pago, v.importe_pagado, v.tipo_factura, v.importe_neto, v.importe_iva, "
+                                      + "v.porcentaje_descuento, v.importe_descuento, "
                                       + "c.id_cliente, c.codigo AS cliente_codigo, c.nombre AS cliente_nombre, c.cuit AS cliente_cuit, c.estado AS cliente_estado, c.condicion_iva AS cliente_condicion_iva, "
                                       + "u.id_usuario, u.usuario, u.nombre AS usuario_nombre, u.apellido AS usuario_apellido ";
         private const string Origen = "FROM ventas v JOIN clientes c ON c.id_cliente = v.id_cliente JOIN usuarios u ON u.id_usuario = v.id_usuario ";
@@ -61,6 +62,7 @@ namespace ERPyME.Persistencia
                             PrecioUnitario = r.Decimal("precio_unitario"),
                             Subtotal = r.Decimal("subtotal"),
                             AlicuotaIva = r.Decimal("alicuota_iva"),
+                            PorcentajeDescuento = v.PorcentajeDescuento,
                             Producto = ProductoRepository.Mapear(r),
                             Venta = v
                         });
@@ -86,8 +88,10 @@ namespace ERPyME.Persistencia
         {
             ConexionBD bd = ConexionBD.ObtenerInstancia();
             v.Numero = Utilidades.ProximoNumero("ventas", "V");
-            string sql = "INSERT INTO ventas (numero, fecha, total, estado, forma_pago, importe_pagado, id_cliente, id_usuario, tipo_factura, importe_neto, importe_iva) "
-                       + "OUTPUT INSERTED.id_venta VALUES (@numero, @fecha, @total, @estado, @forma, @pagado, @cliente, @usuario, @tipo, @neto, @iva)";
+            string sql = "INSERT INTO ventas (numero, fecha, total, estado, forma_pago, importe_pagado, id_cliente, id_usuario, tipo_factura, importe_neto, importe_iva, "
+                       + "porcentaje_descuento, importe_descuento) "
+                       + "OUTPUT INSERTED.id_venta VALUES (@numero, @fecha, @total, @estado, @forma, @pagado, @cliente, @usuario, @tipo, @neto, @iva, "
+                       + "@descuento, @importeDescuento)";
             using (SqlCommand cmd = bd.CrearComando(sql))
             {
                 cmd.Parametro("@numero", v.Numero);
@@ -101,6 +105,8 @@ namespace ERPyME.Persistencia
                 cmd.Parametro("@tipo", v.TipoFactura);
                 cmd.Parametro("@neto", v.ImporteNeto);
                 cmd.Parametro("@iva", v.ImporteIva);
+                cmd.Parametro("@descuento", v.PorcentajeDescuento);
+                cmd.Parametro("@importeDescuento", v.ImporteDescuento);
                 v.IdVenta = cmd.Escalar();
             }
             foreach (DetalleVenta d in v.Detalles)
@@ -158,6 +164,8 @@ namespace ERPyME.Persistencia
                 TipoFactura = r.Texto("tipo_factura"),
                 ImporteNeto = r.Decimal("importe_neto"),
                 ImporteIva = r.Decimal("importe_iva"),
+                PorcentajeDescuento = r.Decimal("porcentaje_descuento"),
+                ImporteDescuento = r.Decimal("importe_descuento"),
                 Cliente = new Cliente
                 {
                     IdCliente = r.Entero("id_cliente"),

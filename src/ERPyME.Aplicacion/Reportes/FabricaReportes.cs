@@ -22,6 +22,8 @@ namespace ERPyME.Aplicacion
                 case TipoReporte.ReposicionSugerida: return new ReporteReposicionSugerida(repositorio);
                 case TipoReporte.OrdenesDeCompra: return new ReporteOrdenesDeCompra(repositorio);
                 case TipoReporte.VentasPorCliente: return new ReporteVentasPorCliente(repositorio);
+                case TipoReporte.VentasDeUnCliente: return new ReporteVentasDeUnCliente(repositorio);
+                case TipoReporte.ProductosDeUnCliente: return new ReporteProductosDeUnCliente(repositorio);
                 case TipoReporte.ProductosMasVendidos: return new ReporteProductosMasVendidos(repositorio);
                 case TipoReporte.StockValorizado: return new ReporteStockValorizado(repositorio);
                 case TipoReporte.SaldosCuentasCorrientes: return new ReporteSaldosCuentasCorrientes(repositorio);

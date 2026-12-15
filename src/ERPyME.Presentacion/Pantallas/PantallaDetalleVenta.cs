@@ -28,6 +28,10 @@ namespace ERPyME.Presentacion.Pantallas
             lblVendedor.Text = "Vendedor: " + venta.Usuario.NombreCompleto;
             lblFiscal.Text = string.IsNullOrEmpty(venta.TipoFactura) ? "" :
                 "Factura " + venta.TipoFactura + " · Cliente " + venta.Cliente.CondicionIva + "  ·  " + Tema.DescribirImpuestos(venta, "  ·  ");
+            if (venta.PorcentajeDescuento > 0)                                                    // RN22
+                lblFiscal.Text = "Descuento " + venta.PorcentajeDescuento.ToString("0.##", Tema.Cultura) + " % (-"
+                    + Tema.Moneda(venta.ImporteDescuento) + " sobre " + Tema.Moneda(venta.TotalSinDescuento) + ")"
+                    + (lblFiscal.Text == "" ? "" : "  ·  " + lblFiscal.Text);
 
             Grillas.Preparar(grilla);
             foreach (DetalleVenta d in venta.Detalles)

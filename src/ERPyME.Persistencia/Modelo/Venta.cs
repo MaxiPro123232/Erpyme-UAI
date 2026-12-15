@@ -15,6 +15,8 @@ namespace ERPyME.Persistencia.Modelo
         public string TipoFactura { get; set; }
         public decimal? ImporteNeto { get; set; }
         public decimal? ImporteIva { get; set; }
+        public decimal PorcentajeDescuento { get; set; }
+        public decimal ImporteDescuento { get; set; }
         public int IdCliente { get; set; }
         public int IdUsuario { get; set; }
     }

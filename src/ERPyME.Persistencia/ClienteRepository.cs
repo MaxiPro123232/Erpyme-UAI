@@ -7,7 +7,7 @@ namespace ERPyME.Persistencia
 {
     public class ClienteRepository
     {
-        private const string Columnas = "c.id_cliente, c.codigo, c.nombre, c.cuit, c.telefono, c.email, c.direccion, c.estado, c.condicion_iva, "
+        private const string Columnas = "c.id_cliente, c.codigo, c.nombre, c.cuit, c.telefono, c.email, c.direccion, c.estado, c.condicion_iva, c.porcentaje_descuento, "
                                       + "ISNULL(cc.id_cuenta_corriente, 0) AS id_cuenta, ISNULL(cc.saldo_anterior, 0) AS saldo_anterior, "
                                       + "ISNULL(cc.debitos, 0) AS debitos, ISNULL(cc.creditos, 0) AS creditos, ISNULL(cc.saldo_actual, 0) AS saldo_actual ";
 
@@ -50,8 +50,8 @@ namespace ERPyME.Persistencia
             ConexionBD bd = ConexionBD.ObtenerInstancia();
             if (c.IdCliente == 0)
             {
-                string sql = "INSERT INTO clientes (codigo, nombre, cuit, telefono, email, direccion, estado, condicion_iva) "
-                           + "OUTPUT INSERTED.id_cliente VALUES (@codigo, @nombre, @cuit, @tel, @email, @dir, @estado, @condicion)";
+                string sql = "INSERT INTO clientes (codigo, nombre, cuit, telefono, email, direccion, estado, condicion_iva, porcentaje_descuento) "
+                           + "OUTPUT INSERTED.id_cliente VALUES (@codigo, @nombre, @cuit, @tel, @email, @dir, @estado, @condicion, @descuento)";
                 using (SqlCommand cmd = bd.CrearComando(sql))
                 {
                     CargarParametros(cmd, c);
@@ -67,7 +67,8 @@ namespace ERPyME.Persistencia
             else
             {
                 string sql = "UPDATE clientes SET codigo = @codigo, nombre = @nombre, cuit = @cuit, telefono = @tel, "
-                           + "email = @email, direccion = @dir, estado = @estado, condicion_iva = @condicion WHERE id_cliente = @id";
+                           + "email = @email, direccion = @dir, estado = @estado, condicion_iva = @condicion, "
+                           + "porcentaje_descuento = @descuento WHERE id_cliente = @id";
                 using (SqlCommand cmd = bd.CrearComando(sql))
                 {
                     CargarParametros(cmd, c);
@@ -155,6 +156,7 @@ namespace ERPyME.Persistencia
             cmd.Parametro("@email", c.Email);
             cmd.Parametro("@dir", c.Direccion);
             cmd.Parametro("@estado", c.Estado);
+            cmd.Parametro("@descuento", c.PorcentajeDescuento);
         }
 
         internal static Cliente Mapear(SqlDataReader r)
@@ -169,7 +171,8 @@ namespace ERPyME.Persistencia
                 Email = r.Texto("email"),
                 Direccion = r.Texto("direccion"),
                 Estado = r.Booleano("estado"),
-                CondicionIva = r.TieneColumna("condicion_iva") ? r.Texto("condicion_iva") : Fiscal.ConsumidorFinal
+                CondicionIva = r.TieneColumna("condicion_iva") ? r.Texto("condicion_iva") : Fiscal.ConsumidorFinal,
+                PorcentajeDescuento = r.TieneColumna("porcentaje_descuento") ? r.Decimal("porcentaje_descuento") : 0
             };
             c.CuentaCorriente = new CuentaCorrienteCliente
             {

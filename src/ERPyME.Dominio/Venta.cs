@@ -30,6 +30,29 @@ namespace ERPyME.Dominio
         public decimal ImporteNeto { get; set; }
         public decimal ImporteIva { get; set; }
 
+        /// <summary>Descuento del cliente al momento de la venta, en porcentaje (RN22). Queda fijo aunque después cambie el del cliente.</summary>
+        public decimal PorcentajeDescuento { get; set; }
+
+        /// <summary>Importe total descontado (suma de los descuentos de los ítems).</summary>
+        public decimal ImporteDescuento { get; set; }
+
+        /// <summary>Total antes del descuento.</summary>
+        public decimal TotalSinDescuento
+        {
+            get { return Total + ImporteDescuento; }
+        }
+
+        /// <summary>Toma el descuento configurado en el cliente (RN22); sin cliente no hay descuento.</summary>
+        public void AplicarDescuentoDelCliente()
+        {
+            PorcentajeDescuento = Cliente == null ? 0 : Cliente.PorcentajeDescuento;
+        }
+
+        private void PropagarDescuento()
+        {
+            foreach (DetalleVenta d in Detalles) d.PorcentajeDescuento = PorcentajeDescuento;
+        }
+
         /// <summary>
         /// Define el tipo de factura según la condición frente al IVA de la empresa y del cliente, y calcula el neto
         /// gravado y el IVA contenido en los precios (que son finales, con IVA incluido).
@@ -52,6 +75,7 @@ namespace ERPyME.Dominio
         /// <summary>Neto gravado e IVA por alícuota, de la mayor a la menor.</summary>
         public List<LineaIva> DesgloseIva()
         {
+            PropagarDescuento();
             return Detalles.GroupBy(d => d.AlicuotaIva)
                            .OrderByDescending(g => g.Key)
                            .Select(g =>
@@ -75,7 +99,9 @@ namespace ERPyME.Dominio
 
         public decimal CalcularTotal()
         {
+            PropagarDescuento();
             Total = Detalles.Sum(d => d.CalcularSubtotal());
+            ImporteDescuento = Detalles.Sum(d => d.ImporteDescuento);
             return Total;
         }
 
@@ -89,6 +115,7 @@ namespace ERPyME.Dominio
                 throw new ReglaNegocioException("Hay productos repetidos en la venta.");
             foreach (DetalleVenta d in Detalles) d.Validar();
             if (string.IsNullOrWhiteSpace(FormaPago)) throw new ReglaNegocioException("Seleccioná la forma de pago.");
+            AplicarDescuentoDelCliente();                                                // RN22
             CalcularTotal();
             if (EsACuentaCorriente)
             {
