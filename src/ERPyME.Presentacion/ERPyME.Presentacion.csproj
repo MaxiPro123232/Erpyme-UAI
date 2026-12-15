@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RootNamespace>ERPyME.Presentacion</RootNamespace>
+    <AssemblyName>ERPyME</AssemblyName>
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <!-- Ícono del ejecutable (Explorador, escritorio, barra de tareas) -->
+    <ApplicationIcon>Recursos\erpyme.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- El mismo ícono, embebido para usarlo en las ventanas (Tema.IconoApp) -->
+    <EmbeddedResource Include="Recursos\erpyme.ico" LogicalName="ERPyME.Presentacion.erpyme.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ERPyME.Aplicacion\ERPyME.Aplicacion.csproj" />
+    <ProjectReference Include="..\ERPyME.Dominio\ERPyME.Dominio.csproj" />
+  </ItemGroup>
+
+</Project>

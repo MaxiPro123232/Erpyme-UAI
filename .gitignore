@@ -1,0 +1,10 @@
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+[Tt]est[Rr]esults/
+packages/
+*.bak
+*.log

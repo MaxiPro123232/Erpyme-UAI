@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RootNamespace>ERPyME.Persistencia</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.33" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.33">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Datos de prueba: se cargan automáticamente la primera vez que se crea la base (InicializadorBD) -->
+    <EmbeddedResource Include="..\..\BD\02_Datos_Iniciales.sql" LogicalName="ERPyME.Persistencia.DatosIniciales.sql" />
+    <EmbeddedResource Include="..\..\BD\03_Auditoria.sql" LogicalName="ERPyME.Persistencia.Auditoria.sql" />
+    <EmbeddedResource Include="..\..\BD\06_Reportes.sql" LogicalName="ERPyME.Persistencia.Reportes.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ERPyME.Dominio\ERPyME.Dominio.csproj" />
+  </ItemGroup>
+
+</Project>

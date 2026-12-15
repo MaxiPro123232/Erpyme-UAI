@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RootNamespace>ERPyME.Aplicacion</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ERPyME.Dominio\ERPyME.Dominio.csproj" />
+    <ProjectReference Include="..\ERPyME.Persistencia\ERPyME.Persistencia.csproj" />
+  </ItemGroup>
+
+</Project>
