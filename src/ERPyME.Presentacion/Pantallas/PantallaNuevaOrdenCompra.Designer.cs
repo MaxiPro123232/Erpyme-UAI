@@ -35,7 +35,9 @@ namespace ERPyME.Presentacion.Pantallas
             this.cab = new ERPyME.Presentacion.Controles.Tarjeta();
             this.tabla = new System.Windows.Forms.TableLayoutPanel();
             this.lblProveedor = new System.Windows.Forms.Label();
+            this.cajaProveedor = new System.Windows.Forms.Panel();
             this.cboProveedor = new System.Windows.Forms.ComboBox();
+            this.btnBuscarProveedor = new ERPyME.Presentacion.Controles.BotonModerno();
             this.lblFechaTitulo = new System.Windows.Forms.Label();
             this.lblFecha = new System.Windows.Forms.Label();
             this.lblCondicionTitulo = new System.Windows.Forms.Label();
@@ -70,6 +72,7 @@ namespace ERPyME.Presentacion.Pantallas
             this.Botonera.SuspendLayout();
             this.cab.SuspendLayout();
             this.tabla.SuspendLayout();
+            this.cajaProveedor.SuspendLayout();
             this.prod.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.grilla)).BeginInit();
             this.barra.SuspendLayout();
@@ -111,7 +114,7 @@ namespace ERPyME.Presentacion.Pantallas
             this.tabla.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 130F));
             this.tabla.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 45F));
             this.tabla.Controls.Add(this.lblProveedor, 0, 0);
-            this.tabla.Controls.Add(this.cboProveedor, 1, 0);
+            this.tabla.Controls.Add(this.cajaProveedor, 1, 0);
             this.tabla.Controls.Add(this.lblFechaTitulo, 2, 0);
             this.tabla.Controls.Add(this.lblFecha, 3, 0);
             this.tabla.Controls.Add(this.lblCondicionTitulo, 0, 1);
@@ -139,12 +142,33 @@ namespace ERPyME.Presentacion.Pantallas
             this.lblProveedor.Text = "Proveedor";
             this.lblProveedor.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
+            // cajaProveedor
+            //
+            this.cajaProveedor.BackColor = System.Drawing.Color.FromArgb(236, 239, 244);
+            this.cajaProveedor.Controls.Add(this.cboProveedor);
+            this.cajaProveedor.Controls.Add(this.btnBuscarProveedor);
+            this.cajaProveedor.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.cajaProveedor.Margin = new System.Windows.Forms.Padding(0, 2, 12, 0);
+            this.cajaProveedor.Name = "cajaProveedor";
+            this.cajaProveedor.Padding = new System.Windows.Forms.Padding(0, 4, 0, 1);
+            this.cajaProveedor.TabIndex = 0;
+            //
+            // btnBuscarProveedor
+            //
+            this.btnBuscarProveedor.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnBuscarProveedor.Estilo = ERPyME.Presentacion.Controles.EstiloBoton.Secundario;
+            this.btnBuscarProveedor.Icono = "\uE721";
+            this.btnBuscarProveedor.Name = "btnBuscarProveedor";
+            this.btnBuscarProveedor.Size = new System.Drawing.Size(96, 31);
+            this.btnBuscarProveedor.TabIndex = 1;
+            this.btnBuscarProveedor.Text = "Buscar";
+            //
             // cboProveedor
             //
             this.cboProveedor.Dock = System.Windows.Forms.DockStyle.Fill;
             this.cboProveedor.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboProveedor.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cboProveedor.Margin = new System.Windows.Forms.Padding(0, 6, 12, 0);
+            this.cboProveedor.Margin = new System.Windows.Forms.Padding(0);
             this.cboProveedor.Name = "cboProveedor";
             this.cboProveedor.TabIndex = 0;
             //
@@ -305,12 +329,12 @@ namespace ERPyME.Presentacion.Pantallas
             // colPrecio
             //
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
-            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(239, 246, 255);
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
+            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(75, 85, 99);
             this.colPrecio.DefaultCellStyle = dataGridViewCellStyle3;
             this.colPrecio.FillWeight = 13F;
-            this.colPrecio.HeaderText = "Precio unit.";
+            this.colPrecio.HeaderText = "Precio lista";
             this.colPrecio.Name = "colPrecio";
+            this.colPrecio.ReadOnly = true;
             this.colPrecio.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             //
             // colSubtotal
@@ -468,6 +492,7 @@ namespace ERPyME.Presentacion.Pantallas
             this.Botonera.PerformLayout();
             this.cab.ResumeLayout(false);
             this.cab.PerformLayout();
+            this.cajaProveedor.ResumeLayout(false);
             this.tabla.ResumeLayout(false);
             this.tabla.PerformLayout();
             this.prod.ResumeLayout(false);
@@ -489,7 +514,9 @@ namespace ERPyME.Presentacion.Pantallas
         private ERPyME.Presentacion.Controles.Tarjeta cab;
         private System.Windows.Forms.TableLayoutPanel tabla;
         private System.Windows.Forms.Label lblProveedor;
+        private System.Windows.Forms.Panel cajaProveedor;
         private System.Windows.Forms.ComboBox cboProveedor;
+        private ERPyME.Presentacion.Controles.BotonModerno btnBuscarProveedor;
         private System.Windows.Forms.Label lblFechaTitulo;
         private System.Windows.Forms.Label lblFecha;
         private System.Windows.Forms.Label lblCondicionTitulo;

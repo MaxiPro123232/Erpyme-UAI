@@ -63,9 +63,11 @@ namespace ERPyME.Presentacion.Pantallas
             this.colActualizado = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.barra = new System.Windows.Forms.FlowLayoutPanel();
             this.cboProducto = new System.Windows.Forms.ComboBox();
+            this.btnBuscarProducto = new ERPyME.Presentacion.Controles.BotonModerno();
             this.btnAgregar = new ERPyME.Presentacion.Controles.BotonModerno();
             this.btnQuitar = new ERPyME.Presentacion.Controles.BotonModerno();
             this.lblTituloProductos = new System.Windows.Forms.Label();
+            this.lblAyuda = new System.Windows.Forms.Label();
             this.btnGuardar = new ERPyME.Presentacion.Controles.BotonModerno();
             this.btnCancelar = new ERPyME.Presentacion.Controles.BotonModerno();
             this.Contenido.SuspendLayout();
@@ -82,13 +84,13 @@ namespace ERPyME.Presentacion.Pantallas
             this.Contenido.Controls.Add(this.productos);
             this.Contenido.Controls.Add(this.separador);
             this.Contenido.Controls.Add(this.datos);
-            this.Contenido.Size = new System.Drawing.Size(900, 576);
+            this.Contenido.Size = new System.Drawing.Size(900, 716);
             //
             // Botonera
             //
             this.Botonera.Controls.Add(this.btnGuardar);
             this.Botonera.Controls.Add(this.btnCancelar);
-            this.Botonera.Location = new System.Drawing.Point(0, 656);
+            this.Botonera.Location = new System.Drawing.Point(0, 796);
             this.Botonera.Size = new System.Drawing.Size(900, 64);
             //
             // datos
@@ -332,6 +334,7 @@ namespace ERPyME.Presentacion.Pantallas
             // productos
             //
             this.productos.Controls.Add(this.grilla);
+            this.productos.Controls.Add(this.lblAyuda);
             this.productos.Controls.Add(this.barra);
             this.productos.Controls.Add(this.lblTituloProductos);
             this.productos.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -366,7 +369,7 @@ namespace ERPyME.Presentacion.Pantallas
             //
             // colProducto
             //
-            this.colProducto.FillWeight = 30F;
+            this.colProducto.FillWeight = 28F;
             this.colProducto.HeaderText = "Producto";
             this.colProducto.Name = "colProducto";
             this.colProducto.ReadOnly = true;
@@ -374,8 +377,6 @@ namespace ERPyME.Presentacion.Pantallas
             //
             // colCodProv
             //
-            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(239, 246, 255);
-            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
             this.colCodProv.DefaultCellStyle = dataGridViewCellStyle1;
             this.colCodProv.FillWeight = 16F;
             this.colCodProv.HeaderText = "Cód. proveedor";
@@ -385,7 +386,6 @@ namespace ERPyME.Presentacion.Pantallas
             // colCosto
             //
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
-            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(239, 246, 255);
             dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
             this.colCosto.DefaultCellStyle = dataGridViewCellStyle2;
             this.colCosto.FillWeight = 15F;
@@ -396,10 +396,8 @@ namespace ERPyME.Presentacion.Pantallas
             // colPlazo
             //
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
-            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(239, 246, 255);
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
             this.colPlazo.DefaultCellStyle = dataGridViewCellStyle3;
-            this.colPlazo.FillWeight = 11F;
+            this.colPlazo.FillWeight = 13F;
             this.colPlazo.HeaderText = "Plazo (días)";
             this.colPlazo.Name = "colPlazo";
             this.colPlazo.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
@@ -416,6 +414,7 @@ namespace ERPyME.Presentacion.Pantallas
             //
             this.barra.BackColor = System.Drawing.Color.FromArgb(236, 239, 244);
             this.barra.Controls.Add(this.cboProducto);
+            this.barra.Controls.Add(this.btnBuscarProducto);
             this.barra.Controls.Add(this.btnAgregar);
             this.barra.Controls.Add(this.btnQuitar);
             this.barra.Dock = System.Windows.Forms.DockStyle.Top;
@@ -429,10 +428,20 @@ namespace ERPyME.Presentacion.Pantallas
             //
             this.cboProducto.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboProducto.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cboProducto.Margin = new System.Windows.Forms.Padding(0, 6, 0, 0);
+            this.cboProducto.Margin = new System.Windows.Forms.Padding(0, 8, 0, 0);
             this.cboProducto.Name = "cboProducto";
-            this.cboProducto.Size = new System.Drawing.Size(330, 25);
+            this.cboProducto.Size = new System.Drawing.Size(320, 25);
             this.cboProducto.TabIndex = 0;
+            //
+            // btnBuscarProducto
+            //
+            this.btnBuscarProducto.Estilo = ERPyME.Presentacion.Controles.EstiloBoton.Secundario;
+            this.btnBuscarProducto.Icono = "\uE721";
+            this.btnBuscarProducto.Margin = new System.Windows.Forms.Padding(8, 2, 0, 0);
+            this.btnBuscarProducto.Name = "btnBuscarProducto";
+            this.btnBuscarProducto.Size = new System.Drawing.Size(96, 36);
+            this.btnBuscarProducto.TabIndex = 1;
+            this.btnBuscarProducto.Text = "Buscar";
             //
             // btnAgregar
             //
@@ -440,18 +449,30 @@ namespace ERPyME.Presentacion.Pantallas
             this.btnAgregar.Margin = new System.Windows.Forms.Padding(8, 2, 0, 0);
             this.btnAgregar.Name = "btnAgregar";
             this.btnAgregar.Size = new System.Drawing.Size(166, 36);
-            this.btnAgregar.TabIndex = 1;
+            this.btnAgregar.TabIndex = 2;
             this.btnAgregar.Text = "Asociar producto";
             //
             // btnQuitar
             //
             this.btnQuitar.Estilo = ERPyME.Presentacion.Controles.EstiloBoton.Secundario;
             this.btnQuitar.Icono = "";
-            this.btnQuitar.Margin = new System.Windows.Forms.Padding(8, 2, 0, 0);
+            this.btnQuitar.Margin = new System.Windows.Forms.Padding(16, 2, 0, 0);
             this.btnQuitar.Name = "btnQuitar";
             this.btnQuitar.Size = new System.Drawing.Size(100, 36);
-            this.btnQuitar.TabIndex = 2;
+            this.btnQuitar.TabIndex = 3;
             this.btnQuitar.Text = "Quitar";
+            //
+            // lblAyuda
+            //
+            this.lblAyuda.BackColor = System.Drawing.Color.FromArgb(236, 239, 244);
+            this.lblAyuda.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblAyuda.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblAyuda.ForeColor = System.Drawing.Color.FromArgb(107, 114, 128);
+            this.lblAyuda.Name = "lblAyuda";
+            this.lblAyuda.Size = new System.Drawing.Size(816, 28);
+            this.lblAyuda.TabIndex = 3;
+            this.lblAyuda.Text = "Cód. proveedor, precio de costo y plazo se editan en la grilla.";
+            this.lblAyuda.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
             // lblTituloProductos
             //
@@ -489,7 +510,7 @@ namespace ERPyME.Presentacion.Pantallas
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.CancelButton = this.btnCancelar;
-            this.ClientSize = new System.Drawing.Size(900, 720);
+            this.ClientSize = new System.Drawing.Size(900, 860);
             this.Name = "PantallaProveedor";
             this.Subtitulo = "Datos fiscales, comerciales y productos que provee";
             this.Text = "Nuevo proveedor";
@@ -546,9 +567,11 @@ namespace ERPyME.Presentacion.Pantallas
         private System.Windows.Forms.DataGridViewTextBoxColumn colActualizado;
         private System.Windows.Forms.FlowLayoutPanel barra;
         private System.Windows.Forms.ComboBox cboProducto;
+        private ERPyME.Presentacion.Controles.BotonModerno btnBuscarProducto;
         private ERPyME.Presentacion.Controles.BotonModerno btnAgregar;
         private ERPyME.Presentacion.Controles.BotonModerno btnQuitar;
         private System.Windows.Forms.Label lblTituloProductos;
+        private System.Windows.Forms.Label lblAyuda;
         private ERPyME.Presentacion.Controles.BotonModerno btnGuardar;
         private ERPyME.Presentacion.Controles.BotonModerno btnCancelar;
     }

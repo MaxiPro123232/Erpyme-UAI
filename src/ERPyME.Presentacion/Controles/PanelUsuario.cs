@@ -80,6 +80,27 @@ namespace ERPyME.Presentacion.Controles
             set { compacto = value; tip.Hide(this); tipMostrado = Zona.Ninguna; Invalidate(); }
         }
 
+        private bool reducido;
+
+        /// <summary>
+        /// Pantalla con poco alto: solo el avatar y el nombre (o solo el avatar, contraído). "Cambiar clave" y "Salir"
+        /// quedan en el menú "Mi cuenta" que abre el clic en el avatar.
+        /// </summary>
+        [Category("ERPyME"), DefaultValue(false)]
+        public bool Reducido
+        {
+            get { return reducido; }
+            set
+            {
+                if (reducido == value) return;
+                reducido = value;
+                sobre = Zona.Ninguna;
+                tip.Hide(this);
+                tipMostrado = Zona.Ninguna;
+                Invalidate();
+            }
+        }
+
         // ------------------------------------------------------------ Distribución
 
         private Rectangle ZonaAvatar()
@@ -98,6 +119,7 @@ namespace ERPyME.Presentacion.Controles
 
         private Rectangle ZonaClave()
         {
+            if (reducido) return Rectangle.Empty;
             if (compacto) return new Rectangle(Tema.E(10), Tema.E(52), Width - Tema.E(20), Tema.E(28));
             int y = Tema.E(64), alto = Tema.E(34);
             int ancho = Width - Tema.E(28);
@@ -107,6 +129,7 @@ namespace ERPyME.Presentacion.Controles
 
         private Rectangle ZonaSalir()
         {
+            if (reducido) return Rectangle.Empty;
             if (compacto) return new Rectangle(Tema.E(10), Tema.E(82), Width - Tema.E(20), Tema.E(28));
             Rectangle c = ZonaClave();
             return new Rectangle(c.Right + Tema.E(6), c.Y, Width - Tema.E(14) - c.Right - Tema.E(6), c.Height);
@@ -198,7 +221,11 @@ namespace ERPyME.Presentacion.Controles
             }
 
             int xTexto = avatar.Right + Tema.E(10);
-            int anchoTexto = Math.Max(0, Width - xTexto - Tema.E(12));
+            int anchoTexto = Math.Max(0, Width - xTexto - Tema.E(reducido ? 40 : 12));
+            if (reducido)   // sin los botones: el ícono indica que el clic abre "Cambiar clave" y "Cerrar sesión"
+                using (Font fi = new Font("Segoe MDL2 Assets", 10f))
+                    TextRenderer.DrawText(g, "\uE712", fi, new Rectangle(Width - Tema.E(36), avatar.Y, Tema.E(24), avatar.Height),
+                        sobre == Zona.Perfil ? Color.White : Tema.MarinoTexto, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
             using (Font f = FuenteNombre(anchoTexto))
                 TextRenderer.DrawText(g, nombre, f, new Rectangle(xTexto, avatar.Y, anchoTexto, avatar.Height / 2 + Tema.E(2)), Color.White,
                     TextFormatFlags.Left | TextFormatFlags.Bottom | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);

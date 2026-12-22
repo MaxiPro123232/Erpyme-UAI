@@ -114,8 +114,10 @@ namespace ERPyME.Persistencia
             ConexionBD bd = ConexionBD.ObtenerInstancia();
             oc.Numero = Utilidades.ProximoNumero("ordenes_compra", "OC");
             string sql = "INSERT INTO ordenes_compra (numero, fecha_emision, fecha_entrega_esperada, total, estado, observaciones, "
-                       + "id_proveedor, id_usuario_emisor) OUTPUT INSERTED.id_orden_compra "
-                       + "VALUES (@numero, @emision, @entrega, @total, @estado, @obs, @prov, @emisor)";
+                       + "id_proveedor, id_usuario_emisor) "
+                       + "VALUES (@numero, @emision, @entrega, @total, @estado, @obs, @prov, @emisor); "
+                       // la tabla tiene el trigger de auditoría (auditoria_cambios): SQL Server no admite OUTPUT sin INTO
+                       + "SELECT CAST(SCOPE_IDENTITY() AS INT);";
             using (SqlCommand cmd = bd.CrearComando(sql))
             {
                 cmd.Parametro("@numero", oc.Numero);
@@ -137,7 +139,8 @@ namespace ERPyME.Persistencia
             foreach (DetalleOrdenCompra d in oc.Detalles)
             {
                 string sqlDet = "INSERT INTO detalle_orden_compra (id_orden_compra, id_producto, cantidad_pedida, cantidad_recibida, "
-                              + "precio_unitario, subtotal) OUTPUT INSERTED.id_detalle_orden VALUES (@oc, @prod, @cant, 0, @precio, @sub)";
+                              + "precio_unitario, subtotal) VALUES (@oc, @prod, @cant, 0, @precio, @sub); "
+                              + "SELECT CAST(SCOPE_IDENTITY() AS INT);";   // tabla con trigger de auditoría: sin OUTPUT
                 using (SqlCommand cmd = bd.CrearComando(sqlDet))
                 {
                     cmd.Parametro("@oc", oc.IdOrdenCompra);

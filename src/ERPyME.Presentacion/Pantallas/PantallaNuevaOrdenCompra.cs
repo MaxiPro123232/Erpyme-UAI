@@ -34,11 +34,15 @@ namespace ERPyME.Presentacion.Pantallas
             dtpEntrega.Value = DateTime.Today.AddDays(7);
             foreach (Proveedor p in controlador.ProveedoresActivos()) cboProveedor.Items.Add(p);
             Grillas.Preparar(grilla);
-            Grillas.SoloNumeros(grilla, false, colCantidad.Name);
-            Grillas.SoloNumeros(grilla, true, colPrecio.Name);
+            Grillas.SoloNumeros(grilla, false, colCantidad.Name);   // lo único que se carga en la orden; el resto viene del catálogo del proveedor
 
             grilla.CellEndEdit += (s, e) => Recalcular();
             cboProveedor.SelectedIndexChanged += (s, e) => CargarProductos();
+            btnBuscarProveedor.Click += (s, e) => BuscarProveedor();
+            // el combo queda centrado en altura con el botón Buscar, con un espacio entre los dos
+            cboProveedor.Dock = DockStyle.None;
+            cajaProveedor.Resize += (s, e) => UbicarComboProveedor();
+            UbicarComboProveedor();
             btnSugerir.Click += (s, e) => SugerirReposicion();
             btnLimpiar.Click += (s, e) => { foreach (DataGridViewRow r in grilla.Rows) r.Cells[colCantidad.Index].Value = 0; Recalcular(); };
             btnConfirmar.Click += (s, e) => Registrar(true);
@@ -51,16 +55,44 @@ namespace ERPyME.Presentacion.Pantallas
         {
             foreach (Proveedor p in cboProveedor.Items)
                 if (p.IdProveedor == existente.Proveedor.IdProveedor) { cboProveedor.SelectedItem = p; break; }
+            int preciosActualizados = 0;
             foreach (DataGridViewRow r in grilla.Rows)
             {
-                DetalleOrdenCompra d = existente.Detalles.FirstOrDefault(x => x.Producto.IdProducto == ((ProductoProveedor)r.Tag).Producto.IdProducto);
+                ProductoProveedor pp = (ProductoProveedor)r.Tag;
+                DetalleOrdenCompra d = existente.Detalles.FirstOrDefault(x => x.Producto.IdProducto == pp.Producto.IdProducto);
                 if (d == null) continue;
                 r.Cells[colCantidad.Index].Value = d.CantidadPedida;
-                r.Cells[colPrecio.Index].Value = d.PrecioUnitario.ToString("N2", Tema.Cultura);
+                if (d.PrecioUnitario != pp.PrecioCosto) preciosActualizados++;   // el borrador toma el precio vigente del proveedor
             }
+            if (preciosActualizados > 0)
+                Notificador.Mostrar(this, preciosActualizados + " precios cambiaron desde que se guardó el borrador: se usa la lista vigente del proveedor.",
+                    TipoNotificacion.Informacion);
             if (existente.FechaEntregaEsperada.HasValue && existente.FechaEntregaEsperada.Value >= dtpEntrega.MinDate)
                 dtpEntrega.Value = existente.FechaEntregaEsperada.Value;
             txtObservaciones.Text = existente.Observaciones ?? "";
+        }
+
+        /// <summary>Buscador de proveedores activos por código, razón social o CUIT (para cuando son muchos).</summary>
+        private void BuscarProveedor()
+        {
+            Proveedor p = DialogoBuscar.Elegir(this, "Buscar proveedor",
+                new[] { "Código", "Razón social", "CUIT", "Condición de pago", "Teléfono" },
+                cboProveedor.Items.Cast<Proveedor>(),
+                x => new[] { x.Codigo, x.Nombre, x.Cuit, x.CondicionPago, x.Telefono },
+                x => x.Codigo + " " + x.Nombre + " " + x.Cuit + " " + (x.Cuit ?? "").Replace("-", "") + " " + x.Email);
+            if (p != null) cboProveedor.SelectedItem = p;
+        }
+
+        private void UbicarComboProveedor()
+        {
+            Rectangle area = cajaProveedor.DisplayRectangle;
+            int ancho = Math.Max(60, area.Width - btnBuscarProveedor.Width - Tema.E(8));
+            cboProveedor.SetBounds(area.Left, area.Top + (area.Height - cboProveedor.Height) / 2, ancho, cboProveedor.Height);
+        }
+
+        private static decimal PrecioDeLista(DataGridViewRow r)
+        {
+            return ((ProductoProveedor)r.Tag).PrecioCosto;
         }
 
         private void CargarProductos()
@@ -78,6 +110,11 @@ namespace ERPyME.Presentacion.Pantallas
                     pp.PlazoEntregaDias + " d", 0, pp.PrecioCosto.ToString("N2", Tema.Cultura), Tema.Moneda(0));
                 grilla.Rows[i].Tag = pp;
                 if (pp.Producto.EstaBajoMinimo()) grilla.Rows[i].Cells[colStock.Index].Style.ForeColor = Tema.Rojo;
+                // la cantidad es la única celda editable: se distingue del resto (que es del catálogo del proveedor)
+                DataGridViewCellStyle editable = grilla.Rows[i].Cells[colCantidad.Index].Style;
+                editable.BackColor = Color.FromArgb(239, 246, 255);
+                editable.ForeColor = Tema.Azul;
+                grilla.Rows[i].Cells[colPrecio.Index].ToolTipText = "Precio de lista del proveedor. Se cambia desde Proveedores.";
                 plazoMaximo = Math.Max(plazoMaximo, pp.PlazoEntregaDias);
             }
             dtpEntrega.Value = DateTime.Today.AddDays(Math.Max(1, plazoMaximo));
@@ -109,9 +146,9 @@ namespace ERPyME.Presentacion.Pantallas
             foreach (DataGridViewRow r in grilla.Rows)
             {
                 int cantidad;
-                decimal precio;
                 int.TryParse(Convert.ToString(r.Cells[colCantidad.Index].Value), out cantidad);
-                Tema.LeerDecimal(Convert.ToString(r.Cells[colPrecio.Index].Value), out precio);
+                if (cantidad < 0) { cantidad = 0; r.Cells[colCantidad.Index].Value = 0; }
+                decimal precio = PrecioDeLista(r);
                 decimal subtotal = cantidad * precio;
                 r.Cells[colSubtotal.Index].Value = Tema.Moneda(subtotal);
                 r.Cells[colPrecio.Index].Value = precio.ToString("N2", Tema.Cultura);
@@ -153,11 +190,9 @@ namespace ERPyME.Presentacion.Pantallas
                 foreach (DataGridViewRow r in grilla.Rows)
                 {
                     int cantidad;
-                    decimal precio;
                     int.TryParse(Convert.ToString(r.Cells[colCantidad.Index].Value), out cantidad);
-                    Tema.LeerDecimal(Convert.ToString(r.Cells[colPrecio.Index].Value), out precio);
                     if (cantidad <= 0) continue;
-                    oc.AgregarDetalle(new DetalleOrdenCompra { Producto = ((ProductoProveedor)r.Tag).Producto, CantidadPedida = cantidad, PrecioUnitario = precio });
+                    oc.AgregarDetalle(new DetalleOrdenCompra { Producto = ((ProductoProveedor)r.Tag).Producto, CantidadPedida = cantidad, PrecioUnitario = PrecioDeLista(r) });
                 }
                 if (oc.Detalles.Count == 0) throw new ReglaNegocioException("La orden debe tener al menos un producto con cantidad.");
                 if (existente == null) OrdenRegistrada = controlador.Registrar(oc, confirmar);

@@ -39,9 +39,9 @@ namespace ERPyME.Persistencia.Migraciones
                         .HasColumnName("accion");
 
                     b.Property<string>("Detalle")
-                        .HasMaxLength(255)
+                        .HasMaxLength(1000)
                         .IsUnicode(false)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("varchar(1000)")
                         .HasColumnName("detalle");
 
                     b.Property<DateTime>("FechaHora")

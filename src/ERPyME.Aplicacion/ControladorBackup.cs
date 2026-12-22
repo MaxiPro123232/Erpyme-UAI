@@ -22,9 +22,17 @@ namespace ERPyME.Aplicacion
         private const string ClaveCarpeta = "BACKUP_CARPETA";
         private const string ClaveUltimo = "BACKUP_ULTIMO";
         private const string FormatoFecha = "yyyy-MM-ddTHH:mm:ss";
-        private const int LargoDetalleAuditoria = 255;
+        private const int LargoDetalleAuditoria = AuditoriaRepository.LargoDetalle;
+
+        /// <summary>
+        /// Acciones que cambian quién puede entrar al sistema y con qué permisos. Si hubo alguna desde el último backup,
+        /// el backup automático no espera a que se cumpla la frecuencia: se hace en los próximos minutos.
+        /// </summary>
+        private static readonly string[] AccionesDeSeguridad =
+            { "Alta de usuario", "Modificar usuario", "Alta de grupo", "Modificar grupo", "Cambiar clave" };
 
         public ParametroRepository ParametroRepository = new ParametroRepository();
+        public UsuarioRepository UsuarioRepository = new UsuarioRepository();
         public BackupRepository BackupRepository = new BackupRepository();
         public AuditoriaRepository AuditoriaRepository = new AuditoriaRepository();
 
@@ -90,7 +98,20 @@ namespace ERPyME.Aplicacion
         /// <summary>Indica si ya pasó el tiempo configurado desde el último backup y no hay otro en curso.</summary>
         public bool CorrespondeBackupAutomatico()
         {
-            return !EnCurso && ObtenerConfiguracion().CorrespondeBackup(DateTime.Now);
+            if (EnCurso) return false;
+            ConfiguracionBackup c = ObtenerConfiguracion();
+            return c.CorrespondeBackup(DateTime.Now) || (c.Automatico && HayCambiosDeSeguridadSinRespaldar(c));
+        }
+
+        /// <summary>Hubo altas o cambios de usuarios, grupos o claves después del último backup (todavía no están respaldados).</summary>
+        public bool HayCambiosDeSeguridadSinRespaldar()
+        {
+            return HayCambiosDeSeguridadSinRespaldar(ObtenerConfiguracion());
+        }
+
+        private bool HayCambiosDeSeguridadSinRespaldar(ConfiguracionBackup c)
+        {
+            return AuditoriaRepository.HuboCambiosDesde(c.UltimoBackup, AccionesDeSeguridad);
         }
 
         public List<ArchivoBackup> ListarBackups(string carpeta)
@@ -107,7 +128,10 @@ namespace ERPyME.Aplicacion
             if (!automatico) Sesion.ObtenerInstancia().Exigir(CatalogoPermisos.BackupRealizar);
             if (EnCurso) throw new ReglaNegocioException("Ya se está haciendo un backup o una restauración. Esperá a que termine.");
             Usuario usuario = Sesion.ObtenerInstancia().ObtenerUsuario();
-            string accion = automatico ? "Backup automático" : "Backup manual";
+            string accion = !automatico ? "Backup manual"
+                : !ObtenerConfiguracion().CorrespondeBackup(DateTime.Now) && HayCambiosDeSeguridadSinRespaldar()
+                    ? "Backup automático por cambios de usuarios"
+                    : "Backup automático";
             EnCurso = true;
             try
             {
@@ -156,10 +180,9 @@ namespace ERPyME.Aplicacion
                 try
                 {
                     ParametroRepository.Guardar(ClaveUltimo, previo.Fecha.ToString(FormatoFecha, CultureInfo.InvariantCulture), "Fecha y hora del último backup realizado");
-                    AuditoriaRepository.Guardar(new Auditoria("Restaurar backup",
-                        Recortar(archivo.Nombre + " (estado anterior guardado en " + previo.Nombre + ")"), usuario));
                 }
-                catch (Exception) { /* el usuario puede no existir en el backup restaurado; la restauración ya se hizo */ }
+                catch (Exception) { /* la restauración ya se hizo; la fecha se corrige con el próximo backup */ }
+                RegistrarRestauracion(archivo, previo, usuario);
                 return previo;
             }
             catch (Exception ex)
@@ -174,12 +197,48 @@ namespace ERPyME.Aplicacion
             }
         }
 
+        /// <summary>
+        /// Audita la restauración en la base ya restaurada. Las auditorías posteriores al backup (incluido el
+        /// "Backup antes de restaurar") se reemplazaron junto con la base, así que se resumen en el detalle. Si el usuario
+        /// que restauró se creó después del backup ya no existe: se registra a nombre de un administrador activo,
+        /// aclarando quién lo hizo, para que la restauración nunca quede sin auditar.
+        /// </summary>
+        private void RegistrarRestauracion(ArchivoBackup archivo, ArchivoBackup previo, Usuario usuario)
+        {
+            try
+            {
+                Usuario autor = usuario;
+                string aclaracion = "";
+                Usuario enBackup = UsuarioRepository.ObtenerPorNombreUsuario(usuario.NombreUsuario);
+                if (enBackup != null) autor = enBackup;
+                else
+                {
+                    autor = UsuarioRepository.Listar(null, true).OrderBy(u => u.IdUsuario).FirstOrDefault(u => u.Grupos.Any(g => g.Codigo == "ADMIN"))
+                         ?? UsuarioRepository.Listar(null, null).First();
+                    aclaracion = " - restauró " + usuario.NombreUsuario + ", que no existe en el backup (se registra a nombre de "
+                               + autor.NombreUsuario + ")";
+                }
+                AuditoriaRepository.Guardar(new Auditoria("Restaurar backup",
+                    Recortar(archivo.Nombre + " (estado anterior guardado en " + previo.Nombre
+                             + "; los movimientos y auditorías posteriores a " + archivo.Fecha.ToString("dd/MM/yyyy HH:mm")
+                             + " quedaron solo en ese backup)" + aclaracion), autor));
+            }
+            catch (Exception) { /* la restauración ya se hizo; si la base no responde no se puede auditar */ }
+        }
+
         /// <summary>Hace el backup en segundo plano y, al terminar, registra la fecha, la auditoría y (si corresponde) borra los viejos.</summary>
         private async Task<ArchivoBackup> HacerYRegistrarBackup(string accion, Usuario usuario, bool borrarViejos)
         {
             ConfiguracionBackup c = ObtenerConfiguracion();
             DateTime inicio = DateTime.Now;
             string ruta = Path.Combine(c.Carpeta, BackupRepository.NombreArchivo(inicio));
+            // Dos backups en el mismo segundo (por ejemplo, restaurar uno recién hecho) pisarían el archivo: WITH INIT
+            // reemplazaría el backup que se va a restaurar por el estado actual.
+            while (File.Exists(ruta))
+            {
+                inicio = inicio.AddSeconds(1);
+                ruta = Path.Combine(c.Carpeta, BackupRepository.NombreArchivo(inicio));
+            }
             try { Directory.CreateDirectory(c.Carpeta); }
             catch (Exception) { /* si es una carpeta del servidor que no se ve desde acá, SQL Server informa el error */ }
 

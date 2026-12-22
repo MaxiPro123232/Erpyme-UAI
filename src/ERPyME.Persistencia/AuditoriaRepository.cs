@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ERPyME.Dominio;
 using Microsoft.Data.SqlClient;
 
@@ -7,8 +8,15 @@ namespace ERPyME.Persistencia
 {
     public class AuditoriaRepository
     {
+        /// <summary>Largos de auditorias.accion y auditorias.detalle: el texto se recorta para que nunca haga fallar la operación auditada.</summary>
+        public const int LargoAccion = 100;
+        public const int LargoDetalle = 1000;
+
         public void Guardar(Auditoria aud)
         {
+            aud.Accion = Recortar(aud.Accion, LargoAccion);
+            if (aud.Detalle != null && aud.Detalle.Length > LargoDetalle)
+                aud.Detalle = aud.Detalle.Substring(0, LargoDetalle - 3) + "...";
             string sql = "INSERT INTO auditorias (fecha_hora, accion, detalle, id_usuario, id_venta, id_orden_compra, id_recepcion, id_pago_proveedor) "
                        + "VALUES (@fh, @accion, @detalle, @usuario, @venta, @oc, @rec, @pago)";
             using (SqlCommand cmd = ConexionBD.ObtenerInstancia().CrearComando(sql))
@@ -52,6 +60,22 @@ namespace ERPyME.Persistencia
             {
                 cmd.Parametro("@id", idSesion);
                 cmd.ExecuteNonQuery();
+            }
+        }
+
+        /// <summary>Indica si después de la fecha se registró alguna de las acciones (por ejemplo, cambios de usuarios desde el último backup).</summary>
+        public bool HuboCambiosDesde(DateTime? desde, params string[] acciones)
+        {
+            if (acciones.Length == 0) return false;
+            string[] nombres = acciones.Select((a, i) => "@a" + i).ToArray();
+            using (SqlCommand cmd = ConexionBD.ObtenerInstancia().CrearComando(
+                // BACKUP_ULTIMO se guarda sin milisegundos: lo registrado en ese mismo segundo ya entró en el backup
+                "SELECT CASE WHEN EXISTS (SELECT 1 FROM auditorias WHERE (@desde IS NULL OR fecha_hora >= DATEADD(SECOND, 1, @desde)) "
+                + "AND accion IN (" + string.Join(", ", nombres) + ")) THEN 1 ELSE 0 END"))
+            {
+                cmd.Parametro("@desde", desde.HasValue ? desde.Value : (object)null);
+                for (int i = 0; i < acciones.Length; i++) cmd.Parametro(nombres[i], acciones[i]);
+                return cmd.Escalar() == 1;
             }
         }
 

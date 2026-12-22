@@ -82,7 +82,7 @@ namespace ERPyME.Presentacion.Pantallas
             //
             // menu
             //
-            this.menu.AutoScroll = true;
+            this.menu.AutoScroll = false;   // el alto de las opciones se adapta a la pantalla (PantallaPrincipal.AjustarDensidadMenu)
             this.menu.BackColor = System.Drawing.Color.FromArgb(27, 42, 74);
             this.menu.Controls.Add(this.lblSeccionPrincipal);
             this.menu.Controls.Add(this.btnInicio);

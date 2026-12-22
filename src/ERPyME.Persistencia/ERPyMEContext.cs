@@ -401,7 +401,7 @@ namespace ERPyME.Persistencia
                 e.HasKey(x => x.IdAuditoria);
                 e.Property(x => x.FechaHora).HasDefaultValueSql("SYSDATETIME()");
                 e.Property(x => x.Accion).HasMaxLength(100).IsRequired();
-                e.Property(x => x.Detalle).HasMaxLength(255);
+                e.Property(x => x.Detalle).HasMaxLength(1000);   // entra la lista de permisos de un grupo completo
                 e.HasIndex(x => x.FechaHora).IsDescending().HasDatabaseName("IX_aud_fecha");
                 e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.IdUsuario);
                 e.HasOne<Venta>().WithMany().HasForeignKey(x => x.IdVenta);

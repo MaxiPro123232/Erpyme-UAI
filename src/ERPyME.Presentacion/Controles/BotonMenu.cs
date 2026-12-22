@@ -69,7 +69,7 @@ namespace ERPyME.Presentacion.Controles
             if (activo)
             {
                 using (SolidBrush b = new SolidBrush(Color.FromArgb(96, 165, 250)))
-                    g.FillRectangle(b, 0, Tema.E(10), Tema.E(4), Height - Tema.E(20));
+                    g.FillRectangle(b, 0, Height / 4, Tema.E(4), Height - 2 * (Height / 4));   // proporcional al alto (el menú se adapta a la pantalla)
             }
             Color color = activo ? Color.White : Tema.MarinoTexto;
             if (compacto)

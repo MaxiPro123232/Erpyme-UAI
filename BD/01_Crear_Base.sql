@@ -273,7 +273,7 @@ CREATE TABLE auditorias (
     id_auditoria      INT IDENTITY PRIMARY KEY,
     fecha_hora        DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
     accion            VARCHAR(100) NOT NULL,
-    detalle           VARCHAR(255) NULL,
+    detalle           VARCHAR(1000) NULL,
     id_usuario        INT NOT NULL REFERENCES usuarios(id_usuario),
     id_venta          INT NULL REFERENCES ventas(id_venta),
     id_orden_compra   INT NULL REFERENCES ordenes_compra(id_orden_compra),

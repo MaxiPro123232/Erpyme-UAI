@@ -45,6 +45,7 @@ namespace ERPyME.Aplicacion
             Usuario usuario = Sesion.ObtenerInstancia().ObtenerUsuario();
             oc.Emisor = usuario;
             oc.FechaEmision = DateTime.Today;
+            AplicarPreciosDeLista(oc);
             if (confirmar) oc.Estado.Confirmar(oc, ObtenerMontoLimite());
             return Operacion.EnTransaccion("registrar la orden de compra", () =>
             {
@@ -67,6 +68,7 @@ namespace ERPyME.Aplicacion
             oc.Emisor = actual.Emisor;
             oc.FechaEmision = actual.FechaEmision;
             oc.Estado = actual.Estado;
+            AplicarPreciosDeLista(oc);
             if (confirmar) oc.Estado.Confirmar(oc, ObtenerMontoLimite());
             return Operacion.EnTransaccion("modificar la orden de compra", () =>
             {
@@ -75,6 +77,28 @@ namespace ERPyME.Aplicacion
                     oc.Numero + " - " + oc.Proveedor.Nombre + " (" + oc.Estado.ObtenerNombre() + ")", usuario) { OrdenCompra = oc });
                 return oc;
             });
+        }
+
+        /// <summary>
+        /// RN11: la orden solo puede tener productos del catálogo de su proveedor, y cada ítem lleva el precio de costo
+        /// vigente de ese catálogo. El precio no se carga en la orden: se cambia desde el proveedor (CU12).
+        /// </summary>
+        private void AplicarPreciosDeLista(OrdenCompra oc)
+        {
+            if (oc.Proveedor == null) throw new ReglaNegocioException("Seleccioná el proveedor.");
+            Dictionary<int, ProductoProveedor> catalogo = new Dictionary<int, ProductoProveedor>();
+            foreach (ProductoProveedor pp in ProveedorRepository.ProductosDelProveedor(oc.Proveedor.IdProveedor))
+                catalogo[pp.Producto.IdProducto] = pp;
+            foreach (DetalleOrdenCompra d in oc.Detalles)
+            {
+                ProductoProveedor pp;
+                if (!catalogo.TryGetValue(d.Producto.IdProducto, out pp))
+                    throw new ReglaNegocioException(d.Producto.Nombre + " no está en el catálogo de " + oc.Proveedor.Nombre + " (RN11).");
+                if (!pp.Producto.Estado)
+                    throw new ReglaNegocioException("El producto " + pp.Producto.Nombre + " está inactivo y no puede pedirse (RN11).");
+                d.PrecioUnitario = pp.PrecioCosto;
+            }
+            oc.CalcularTotal();
         }
 
         public OrdenCompra Confirmar(int idOrden)
